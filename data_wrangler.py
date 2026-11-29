@@ -1,16 +1,17 @@
 
 # Data Wrangler - Analytics Tool
 
-# 1. Raw user data
+# 1. Raw User Data
 raw_data = """
  Alice , ALICE@email.com , 24
  Bob , , 30
  CHARLIE, charlie@email.com, 24
  Diana, diana@gmail.com, 27
  Eve, eve@spam.com, 22
+ Alice , ALICE@email.com , 24
 """
 
-# 2. Clean the data using string methods
+# 2. Clean Data using String Methods
 users = []
 
 for line in raw_data.strip().split("\n"):
@@ -20,10 +21,15 @@ for line in raw_data.strip().split("\n"):
     email = parts[1].strip().lower()
     age = int(parts[2].strip())
 
-    users.append((name, email, age))
+    record = (name, email, age)
 
-print("1. CLEANED USER DATA")
-print(users)
+    # Remove duplicate records
+    if record not in users:
+        users.append(record)
+
+print("\n1. CLEANED USER DATA")
+for user in users:
+    print(user)
 
 
 # 3. Lists and List Comprehension
@@ -33,15 +39,16 @@ names = [user[0] for user in users]
 names.append("Frank")
 names.sort()
 
-# Users having valid email
+# Find users with valid email
 valid_users = [
     user[0] for user in users
-    if "@" in user[1] and "." in user[1]
+    if user[1].count("@") == 1
+    and "." in user[1].split("@")[1]
 ]
 
 print("\n2. LIST PROCESSING")
 print("All Names:", names)
-print("Users with valid email:", valid_users)
+print("Valid Email Users:", valid_users)
 
 
 # 4. Tuples and Tuple Unpacking
@@ -51,17 +58,18 @@ max_users, role, version = CONFIG
 
 print("\n3. TUPLE CONFIGURATION")
 print("Maximum Users:", max_users)
-print("Default Role:", role)
+print("Role:", role)
 print("Version:", version)
-print("Tuple Count:", CONFIG.count("Guest"))
-print("Tuple Index:", CONFIG.index("v1.2"))
+print("Count:", CONFIG.count("Guest"))
+print("Index:", CONFIG.index("v1.2"))
 
 
 # 5. Sets and Set Operations
 domains = {
     user[1].split("@")[1]
-    for user in users if "@" in user[1]
-    and "." in user[1].split("@")[-1]
+    for user in users
+    if user[1].count("@") == 1
+    and "." in user[1].split("@")[1]
 }
 
 banned_domains = {"spam.com", "fake.com"}
@@ -72,11 +80,13 @@ blocked_domains = domains.intersection(banned_domains)
 print("\n4. SET OPERATIONS")
 print("All Domains:", domains)
 print("Safe Domains:", safe_domains)
-print("Banned Domains Found:", blocked_domains)
+print("Banned Domains:", blocked_domains)
 
 
 # 6. Dictionaries and Dictionary Comprehension
-user_ages = {user[0]: user[2] for user in users}
+user_ages = {
+    user[0]: user[2] for user in users
+}
 
 age_category = {
     name: age > 25
@@ -84,7 +94,6 @@ age_category = {
 }
 
 print("\n5. DICTIONARY REPORT")
-print("User Ages:", user_ages)
 
 for name, status in age_category.items():
     print(name, "Over 25:", status)
